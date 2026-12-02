@@ -16,7 +16,7 @@ const faq = [
   },
   {
     question: "How does it deploy?",
-    answer: "The gateway is a single static binary that serves one compiled artifact. Run it anywhere: Kubernetes, bare metal, on-prem VMs, edge locations, air-gapped environments. The control plane and data planes are independent, so data planes keep serving even if the control plane is offline.",
+    answer: "The gateway is a single binary that serves one compiled artifact. Run it anywhere: Kubernetes, bare metal, on-prem VMs, edge locations, air-gapped environments. The control plane and data planes are independent, so data planes keep serving even if the control plane is offline.",
   },
   {
     question: "AGPLv3. Can I use it commercially?",
@@ -226,7 +226,7 @@ const faqStructuredData = {
             </div>
             <h3 class="text-lg font-semibold mb-2">Rust performance</h3>
             <p class="text-foreground-muted text-sm">
-              Sub-microsecond routing and validation. Built on Tokio and Hyper. Memory
+              Route lookup in about 83 ns and request validation in about 1.2 µs. Built on Tokio and Hyper. Memory
               safety without a garbage collector.
             </p>
           </div>
@@ -428,7 +428,7 @@ const faqStructuredData = {
           <div class="card">
             <h3 class="text-lg font-semibold mb-2">How does it deploy?</h3>
             <p class="text-foreground-muted">
-              The gateway is a single static binary that serves one compiled artifact.
+              The gateway is a single binary that serves one compiled artifact.
               Run it anywhere: Kubernetes, bare metal, on-prem VMs, edge locations,
               air-gapped environments. The control
               plane and data planes are independent, so data planes keep serving even if

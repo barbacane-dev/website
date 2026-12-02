@@ -50,15 +50,23 @@ One of the more common audit findings in API security reviews is secrets exposur
 Specifications reference secrets by identifier only:
 
 ```yaml
-x-barbacane-dispatcher:
-  name: http-upstream
-  config:
-    url: "https://backend.internal"
-    headers:
-      Authorization: "Bearer {{ vault://prod/gateway/backend-service-token }}"
+paths:
+  /payments:
+    post:
+      x-barbacane-middlewares:
+        - name: request-transformer
+          config:
+            headers:
+              add:
+                # The file holds the whole value: "Bearer <token>".
+                Authorization: "file:///run/secrets/backend-authorization"
+      x-barbacane-dispatch:
+        name: http-upstream
+        config:
+          url: "https://backend.internal"
 ```
 
-The `vault://` reference is resolved at data plane startup. The actual secret value is fetched from your secrets manager, loaded into memory, and never persisted to disk or included in the compiled artifact. You can distribute the `.bca` file freely without exposing credentials.
+The `file://` reference is resolved when the data plane loads the artifact. The secret value is read from the mounted file (a Kubernetes secret, or one your secrets manager's agent writes), held in memory, and never included in the compiled artifact. You can distribute the `.bca` file freely without exposing credentials.
 
 For PCI DSS (Requirement 3, protecting stored data) and SOC 2 (availability and confidentiality controls), being able to demonstrate that credentials are never at rest in configuration artifacts or build artifacts is meaningful evidence.
 
@@ -129,7 +137,7 @@ Here's a practical mapping of Barbacane's mechanisms to common framework require
 | SOC 2 CC6.3 | Removal/restriction of access | OPA policy changes via PR, CEL expressions per route |
 | SOC 2 CC7.2 | Monitoring of security events | OPA decision logs, gateway access logs, heartbeat drift detection |
 | SOC 2 CC8.1 | Change management | Git PR = change record; CI compilation = automated gate; artifact provenance |
-| PCI DSS Req. 3 | Protect stored data | Secrets by reference only (`vault://`); never at rest in artifacts |
+| PCI DSS Req. 3 | Protect stored data | Secrets by reference only (`env://`, `file://`); never at rest in artifacts |
 | PCI DSS Req. 7 | Restrict access by need | ACL, CEL, OPA per-route authorization |
 | PCI DSS Req. 10 | Audit trails | OPA decision logs, artifact versioning |
 | HIPAA §164.312(a) | Access control | JWT/OIDC + CEL/OPA authorization middleware |

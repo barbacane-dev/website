@@ -7,6 +7,8 @@ tags: ["mcp", "mcp-gateway", "ai-gateway", "api-gateway", "model-context-protoco
 draft: false
 ---
 
+> **Barbacane 1.0 no longer includes the AI gateway or the MCP server.** [Less is better](/blog/less-is-better/) explains why. What this post says about them describes Barbacane 0.12.
+
 *If you have an API and you have agents, someone on your team is about to ask: how do we expose this to MCP?*
 
 The Model Context Protocol hit production readiness in late 2024, and by early 2026 it is the default way agents discover and call external tools. Every major AI platform speaks MCP. Every team with an internal API has been pulled into a conversation about "MCP-enabling" their service.
@@ -135,4 +137,4 @@ The MCP gateway category is in the same place the API gateway category was in ar
 
 If you are on a platform team and agents are not yet in your threat model, they are about to be. If you are on an AI product team and your agents are still calling internal APIs with hand-rolled tool servers, the shadow stack is already forming. The good news is the fix is cheap compared to the sprawl it prevents.
 
-At Barbacane we are building one gateway that spans all three categories: API gateway fundamentals, outbound AI gateway for your LLM calls (via the `ai-proxy` dispatcher), and MCP gateway for agents calling your APIs. Open source, Rust-native, spec-first, composed from the same dispatcher and middleware primitives so the three layers share plumbing rather than compete with it. If that sounds like what you need, [the /ai page](/ai/) is the five-minute version of the MCP layer specifically. Otherwise, the ideas above hold regardless of which tool you pick. The categories matter more than the product.
+At Barbacane we are building one gateway that spans all three categories: API gateway fundamentals, outbound AI gateway for your LLM calls (via the `ai-proxy` dispatcher), and MCP gateway for agents calling your APIs. Open source, Rust-native, spec-first, composed from the same dispatcher and middleware primitives so the three layers share plumbing rather than compete with it. The ideas above hold regardless of which tool you pick. The categories matter more than the product.

@@ -62,27 +62,30 @@ openapi: 3.1.0
 info:
   title: User API
   version: 1.0.0
-x-barbacane-plugins:
+security:
+  - oidc: []
+x-barbacane-middlewares:
   - name: oidc-auth
     config:
       issuer_url: "https://auth.example.com"
       audience: "my-api"
 
-# Step 2: Compile it
-barbacane compile --spec openapi.yaml --manifest barbacane.yaml --output api.bca
+# Step 2: Compile and sign it (once: barbacane key generate --out signing.pk8)
+BARBACANE_SIGNING_KEY=signing.pk8 \
+  barbacane compile --spec openapi.yaml --manifest barbacane.yaml --output api.bca
 
-# Step 3: Run the gateway
-barbacane serve --artifact api.bca
+# Step 3: Run the gateway, which verifies the signature first
+BARBACANE_TRUSTED_PUBKEY="$(barbacane key public --key signing.pk8)" \
+  barbacane serve --artifact api.bca
 ```
 
-The `.bca` artifact is a self-contained binary bundle:
-- Pre-compiled routing trie (FlatBuffers, zero-copy deserialization)
-- JSON Schema validators for request/response validation
+The `.bca` artifact is a self-contained, signed archive:
+- The compiled routing table
+- The specs themselves, whose schemas every request is validated against
 - WASM plugins (including your auth middleware)
-- OPA policies for fine-grained authorization
 - Dispatcher configurations (HTTP upstreams, Lambda, Kafka)
 
-Critically: **no runtime spec parsing**. The gateway starts in <100ms because everything is pre-optimized. What you compile is exactly what runs. No surprises.
+Critically: routes, schemas and plugin configurations are checked when you compile, not when a request fails. What you compile is exactly what runs. No surprises.
 
 ---
 
@@ -94,15 +97,15 @@ Barbacane cleanly separates concerns:
 - Stateful service (PostgreSQL-backed)
 - Handles spec ingestion, validation, and compilation
 - Serves artifacts to data planes
-- Provides UI for fleet visibility
+- Provides an API, and the `barbacane control` CLI, for fleet visibility
 
 #### The Data Plane (`barbacane`)
 - **Completely stateless** single binary
-- Loads `.bca` artifact at startup (memory-mapped via FlatBuffers)
-- Zero runtime dependencies
+- Loads the `.bca` artifact at startup, after verifying its signature
+- No database, cache or sidecar
 - Optional WebSocket connection to control plane for health reporting
 
-This separation enables true edge deployment: ship a 15MB static binary with your compiled artifact to a CDN POP, and it runs independently. No coordination required. Scale horizontally by launching more binaries. No consensus protocols. No distributed state.
+This separation enables true edge deployment: ship a single binary with your compiled artifact to a CDN POP, and it runs independently. No coordination required. Scale horizontally by launching more binaries. No consensus protocols. No distributed state.
 
 ---
 
@@ -111,7 +114,7 @@ This separation enables true edge deployment: ship a 15MB static binary with you
 Barbacane ships as a "bare binary" with **zero bundled plugins**. Every capability (JWT auth, rate limiting, CORS) is implemented as a WASM module explicitly declared in your spec:
 
 ```yaml
-x-barbacane-plugins:
+x-barbacane-middlewares:
   - name: rate-limit
     config:
       quota: 100
@@ -120,17 +123,17 @@ x-barbacane-plugins:
 ```
 
 During compilation:
-1. Plugin is fetched from registry (or local cache)
+1. Plugin is read from its path, or fetched from its URL (or the local cache)
 2. Validated against spec requirements
 3. Bundled into the `.bca` artifact
 
 At runtime:
 - Plugins execute in a `wasmtime` sandbox with strict resource limits
 - Memory isolation prevents plugin crashes from taking down the gateway
-- Host functions are capability-gated (e.g., vault access requires explicit grant)
+- Host functions are capability-gated (e.g., reading a secret requires the `get_secret` capability)
 - Execution timeouts prevent CPU starvation
 
-This model delivers what Lua plugins in Kong *wish* they had: true isolation without sacrificing performance. Benchmarks show 261us overhead per WASM middleware invocation, including instantiation, on modern hardware.
+This model delivers what Lua plugins in Kong *wish* they had: true isolation without sacrificing performance.
 
 ---
 
@@ -141,36 +144,45 @@ Barbacane's security model is defense-in-depth by design:
 | Layer | Mechanism | Why It Matters |
 |-------|-----------|----------------|
 | **Memory Safety** | Rust + WASM sandbox | Eliminates entire classes of CVEs (buffer overflows, use-after-free) |
-| **Secrets Management** | Vault fetch at startup only | No secrets in Git, specs, or artifacts. Only in runtime memory |
-| **AuthN/AuthZ** | Plugin-based + OPA | No vendor lock-in; policies compiled to WASM for speed |
+| **Secrets Management** | References resolved at load (`env://`, `file://`) | No secrets in Git, specs, or artifacts. Only in runtime memory |
+| **AuthN/AuthZ** | Plugin-based, with CEL and OPA | No vendor lock-in; CEL policies run in-process |
 | **Compilation** | Fail-fast validation | Blocks dangerous configs early (e.g., `http://` backends in prod) |
 | **Transport** | Rustls (no OpenSSL) | Memory-safe TLS with modern crypto defaults |
+| **Artifacts** | Signed at compile time | The data plane serves only artifacts signed with your key |
 
 For secrets, specs reference them by ID only:
 
 ```yaml
-x-barbacane-dispatcher:
-  name: http-upstream
-  config:
-    url: "https://backend.example.com"
-    headers:
-      Authorization: "Bearer {{ vault://prod/api-gateway/backend-token }}"
+paths:
+  /users:
+    get:
+      x-barbacane-middlewares:
+        - name: request-transformer
+          config:
+            headers:
+              add:
+                # The variable holds the whole value: "Bearer <token>".
+                Authorization: "env://BACKEND_AUTHORIZATION"
+      x-barbacane-dispatch:
+        name: http-upstream
+        config:
+          url: "https://backend.example.com"
 ```
 
-At startup, the data plane fetches secrets from a secret manager, never storing them on disk. Rotate keys in your secret manager, and the gateway picks up new values on next restart (or via periodic refresh).
+When it loads the artifact, the data plane resolves the references from its environment or from mounted files, never writing them to disk. Rotate a secret, and the gateway picks up the new value at the next restart or deployment.
 
 ---
 
-### Performance: Why FlatBuffers Matters
+### Performance: Compiled, Not Interpreted
 
-Most gateways deserialize JSON configs at startup. For small specs, this is fine. For large specs (500+ routes, complex schemas), it becomes a bottleneck.
+Most gateways interpret their configuration at runtime. For small specs, this is fine. For large specs (500+ routes, complex schemas), every request pays for it.
 
-Barbacane uses **FlatBuffers** for its artifact format, a choice that pays dividends:
+Barbacane does that work once, when it compiles:
 
-- **Zero-copy deserialization**: Memory-map the artifact and access data directly
-- **Startup in <100ms**: Even for 1,000-route specs
+- **Routes compiled ahead of time**: The data plane loads a routing table, not a document to interpret
+- **Schemas checked at build time**: A schema the gateway cannot apply fails compilation, not a request
 - **No GC pressure**: Critical for latency-sensitive edge workloads
-- **Schema evolution**: Backward/forward compatibility built-in
+- **A versioned artifact format**: A data plane loads every artifact a compiler of its major version writes
 
 Benchmarks show route lookup in **83 nanoseconds** for 1,000 routes, faster than a single L3 cache miss. Full request validation (parameters + body schema) averages **1.2 microseconds**. This isn't theoretical; it's the difference between viable and non-viable edge deployment.
 
@@ -184,7 +196,7 @@ No tool is the right fit for every situation. Here's where Barbacane shines and 
 - **Spec integrity**: Drift is architecturally impossible
 - **Security posture**: Rust + WASM sandboxing beats Lua/JS runtimes
 - **Edge readiness**: Stateless, fast startup, minimal footprint
-- **AsyncAPI support**: Rare among gateways. Handles WebSockets/MQTT alongside HTTP
+- **AsyncAPI support**: Rare among gateways. Bridges HTTP to Kafka and NATS, and proxies WebSockets
 - **GitOps native**: Specs in Git → CI validation → artifact deployment
 
 #### Tradeoffs to consider
@@ -239,7 +251,7 @@ This aligns with broader industry movements:
 - **Runtime validation** → **Compile-time validation**
 - **Configuration drift** → **Configuration integrity**
 
-It's not the only path forward (declarative gateways like KrakenD point in a similar direction), but Barbacane's Rust/WASM/FlatBuffers stack delivers uniquely strong safety and performance guarantees.
+It's not the only path forward (declarative gateways like KrakenD point in a similar direction), but Barbacane's Rust/WASM stack delivers uniquely strong safety and performance guarantees.
 
 ---
 

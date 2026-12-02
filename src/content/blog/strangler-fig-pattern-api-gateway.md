@@ -75,8 +75,11 @@ paths:
 Compile and deploy:
 
 ```bash
-barbacane compile --spec api.yaml --manifest plugins.yaml --output api.bca
-barbacane serve --artifact api.bca --listen 0.0.0.0:8080
+# Sign at compile time; the gateway serves only artifacts signed with your key.
+BARBACANE_SIGNING_KEY=signing.pk8 \
+  barbacane compile --spec api.yaml --manifest plugins.yaml --output api.bca
+BARBACANE_TRUSTED_PUBKEY="$(barbacane key public --key signing.pk8)" \
+  barbacane serve --artifact api.bca --listen 0.0.0.0:8080
 ```
 
 All traffic now flows through Barbacane, but still reaches the legacy backend.

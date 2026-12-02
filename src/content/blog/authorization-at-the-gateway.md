@@ -58,10 +58,13 @@ The CEL plugin evaluates expressions directly in the gateway process. No sidecar
 paths:
   /admin/users:
     get:
+      security:
+        - bearerAuth: []
       x-barbacane-middlewares:
         - name: jwt-auth
           config:
             issuer: "https://auth.example.com"
+            public_key_jwk: { kty: RSA, alg: RS256, n: "0vx7agoebGcQSuu...", e: AQAB }
         - name: cel
           config:
             expression: "'admin' in request.claims.roles"
@@ -98,13 +101,17 @@ This makes CEL ideal for **route-level guards**: rules that are specific to an e
 paths:
   /orders/{id}:
     delete:
+      security:
+        - oauth2: []
       x-barbacane-middlewares:
         - name: oauth2-auth
           config:
             introspection_endpoint: "https://auth.example.com/introspect"
+            client_id: api-gateway
+            client_secret: "env://OAUTH2_CLIENT_SECRET"
         - name: opa-authz
           config:
-            opa_url: "http://opa:8181/v1/data/api/authz/allow"
+            opa_url: "https://opa.internal:8181/v1/data/api/authz/allow"
             include_claims: true
 ```
 
@@ -169,6 +176,8 @@ Both plugins are designed to slot into Barbacane's middleware chain after an aut
 
 ```yaml
 # Global: authenticate with OIDC
+security:
+  - oidc: []
 x-barbacane-middlewares:
   - name: oidc-auth
     config:
@@ -190,7 +199,7 @@ paths:
       x-barbacane-middlewares:
         - name: opa-authz
           config:
-            opa_url: "http://opa:8181/v1/data/reports/access"
+            opa_url: "https://opa.internal:8181/v1/data/reports/access"
             include_claims: true
 ```
 
@@ -271,10 +280,13 @@ barbacane compile --spec api.yaml -m barbacane.yaml -o api.bca
 
 # OPA: run OPA alongside your gateway
 docker run -d -p 8181:8181 openpolicyagent/opa:latest run --server /policies
-barbacane compile --spec api.yaml -m barbacane.yaml -o api.bca
+# This local OPA answers on plain http://: point opa_url at it, compile with
+# --allow-plaintext and serve with --allow-plaintext-upstream. In production,
+# give OPA a certificate and keep opa_url on https://.
+barbacane compile --spec api.yaml -m barbacane.yaml -o api.bca --allow-plaintext
 ```
 
-The [middleware documentation](https://docs.barbacane.dev/guide/middlewares.html) covers configuration details, expression syntax, and OPA input format. The [plugin development guide](https://docs.barbacane.dev/contributing/plugins.html) shows how to build custom authorization plugins if CEL and OPA don't fit your model.
+The [authorization middleware documentation](https://docs.barbacane.dev/guide/middlewares/authorization.html) covers configuration details, expression syntax, and OPA input format. The [plugin development guide](https://docs.barbacane.dev/contributing/plugins.html) shows how to build custom authorization plugins if CEL and OPA don't fit your model.
 
 ---
 

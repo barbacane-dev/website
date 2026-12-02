@@ -8,6 +8,8 @@ tags: ["ai-gateway", "mcp-gateway", "portkey", "litellm", "comparison", "model-c
 draft: false
 ---
 
+> **Barbacane 1.0 no longer includes the AI gateway or the MCP server.** [Less is better](/blog/less-is-better/) explains why. What this post says about them describes Barbacane 0.12.
+
 *If you are picking an AI gateway in 2026, Portkey, LiteLLM, and Barbacane are all real options. They overlap enough to make the choice real, and they differ enough that the right answer depends on what else you want your gateway to do.*
 
 Every AI-gateway evaluation runs into the same question after the first demo: once your OpenAI calls go through a gateway, what about everything else? The rate limits your platform team owns, the auth your security team owns, the audit trail your compliance team owns, the spec-first workflow your API team relies on, the agents calling back the other way. The more of that lives next to the AI traffic, the more the choice of AI gateway becomes an architecture decision and not a feature match.
@@ -58,7 +60,7 @@ Barbacane is an open-source, Rust-native API gateway. AI capability is built fro
 - **Named targets + `cel` middleware** express policy-driven routing. A target like `premium` is a full provider profile (provider, model, credentials); the `cel` middleware writes `ai.target` into the request context when a rule matches, and the dispatcher picks the target from there. Credentials never leave dispatcher config.
 - **`ai-prompt-guard`, `ai-token-limit`, `ai-cost-tracker`, `ai-response-guard`** middlewares compose around the dispatcher. Each is a separate, skippable concern with named profiles, CEL expressions, and fail-closed defaults on misconfig.
 
-And one more capability Portkey and LiteLLM do not offer: Barbacane is also an [MCP gateway](/ai/). The same artifact that proxies your LLM traffic outbound also exposes your existing APIs to AI agents as tools inbound. One gateway covers both directions of AI traffic.
+And one more capability Portkey and LiteLLM do not offer: Barbacane is also an [MCP gateway](/blog/what-is-an-mcp-gateway/). The same artifact that proxies your LLM traffic outbound also exposes your existing APIs to AI agents as tools inbound. One gateway covers both directions of AI traffic.
 
 ---
 
@@ -187,4 +189,4 @@ All three products handle the core outbound LLM path competently. The axis that 
 
 Pick by architecture, not feature count. The feature sets will converge; the architectural assumptions will not.
 
-For the Barbacane side of the comparison, [the /ai page](/ai/) is the five-minute version, and the [canonical MCP gateway post](/blog/what-is-an-mcp-gateway/) is the longer read. For Portkey and LiteLLM, their own docs are the right place to start; their positioning is consistent enough that a fair comparison is easier now than it was a year ago.
+For the Barbacane side of the comparison, the [canonical MCP gateway post](/blog/what-is-an-mcp-gateway/) is the longer read. For Portkey and LiteLLM, their own docs are the right place to start; their positioning is consistent enough that a fair comparison is easier now than it was a year ago.

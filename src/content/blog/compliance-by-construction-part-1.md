@@ -98,12 +98,13 @@ paths:
   /patients/{id}/records:
     get:
       summary: Retrieve patient records
+      security:
+        - oidc: [records:read]
       x-barbacane-middlewares:
-        - name: jwt-auth
+        - name: oidc-auth
           config:
-            issuer: "https://auth.example.com"
-            required_claims:
-              scope: "records:read"
+            issuer_url: "https://auth.example.com"
+            required_scopes: "records:read"
         - name: cel
           config:
             expression: >
@@ -113,10 +114,12 @@ paths:
 
     delete:
       summary: Delete patient records
+      security:
+        - oidc: []
       x-barbacane-middlewares:
-        - name: jwt-auth
+        - name: oidc-auth
           config:
-            issuer: "https://auth.example.com"
+            issuer_url: "https://auth.example.com"
         - name: cel
           config:
             expression: "'records-admin' in request.claims.roles"
