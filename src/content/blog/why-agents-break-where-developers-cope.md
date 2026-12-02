@@ -7,6 +7,8 @@ tags: ["ai-agents", "mcp", "mcp-gateway", "api-governance", "spec-first", "opena
 draft: false
 ---
 
+> **Barbacane 1.0 no longer includes the MCP server.** [Less is better](/blog/less-is-better/) explains why. What this post says about exposing operations over MCP describes Barbacane 0.12; its argument about agents and contracts holds.
+
 *Every API team has a list of things they keep meaning to fix. Agents are about to decide which of those things are actually optional.*
 
 If you have worked on an internal API platform for any length of time, you know the inventory. The endpoint that returns `200` with an error body instead of `4xx`. The field that is documented as required and is, in practice, sometimes null. The auth header that is technically optional because one legacy caller never adopted the new flow. The OpenAPI spec that is mostly right, drifting from reality at the edges. The rate-limit response that returns a different shape on the staging cluster than in production.
@@ -127,4 +129,4 @@ At Barbacane we build that platform on the assumption that this is where things 
 
 ---
 
-*Barbacane is open source (AGPLv3) and available at [github.com/barbacane-dev/barbacane](https://github.com/barbacane-dev/barbacane). If MCP and agent-readiness are on your roadmap, [the /ai page](/ai/) is the short version of how we approach it.*
+*Barbacane is open source (AGPLv3) and available at [github.com/barbacane-dev/barbacane](https://github.com/barbacane-dev/barbacane).*

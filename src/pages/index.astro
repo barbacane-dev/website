@@ -63,7 +63,7 @@ const pillars = [
     icon: icons.bolt,
     intro: 'Nothing on the request path that your API does not need.',
     points: [
-      'One binary of about 36 MB, shipped in a non-root image with no shell or package manager',
+      'One binary of 28 to 37 MB, depending on the platform, shipped in a non-root image with no shell or package manager',
       'No database, cache or sidecar: a data plane needs only its compiled artifact',
       'Rust, Tokio and Hyper, with no garbage collector to pause your traffic',
       'Route lookup in about 83 ns and full request validation in about 1.2 µs',
@@ -129,7 +129,7 @@ const features = [
   { title: 'Events and storage', icon: icons.terminal, color: 'secondary', text: 'AsyncAPI specs bridge HTTP to Kafka, NATS and AWS Lambda. S3 and WebSocket upstreams are first-class.' },
   { title: 'FIPS 140-3 ready', icon: icons.badge, color: 'accent', text: 'TLS through rustls and AWS-LC, a NIST-certified FIPS 140-3 module. No OpenSSL dependency.' },
   { title: 'Provenance', icon: icons.document, color: 'primary', text: 'Every artifact records its content hash and Git commit, and drift detection flags data planes running anything else.' },
-  { title: 'WebAssembly plugins', icon: icons.puzzle, color: 'secondary', text: '29 official plugins, and your own in any language that compiles to WebAssembly, each confined to the host functions it declares.' },
+  { title: 'WebAssembly plugins', icon: icons.puzzle, color: 'secondary', text: '29 official plugins, and your own via the Rust SDK or the documented ABI, each confined to the host functions it declares.' },
   { title: 'Control and data planes', icon: icons.server, color: 'accent', text: 'A control plane compiles and distributes artifacts. Data planes hot-reload them without dropping connections.' },
 ];
 
@@ -158,7 +158,7 @@ const colorClasses: Record<string, { bg: string; text: string }> = {
         <p class="text-lg sm:text-xl text-foreground-muted max-w-3xl mx-auto mb-10">
           Barbacane compiles your OpenAPI or AsyncAPI spec into a signed artifact and
           enforces it on every request. Only what the spec declares gets through. One
-          static binary, no database, no sidecar.
+          binary, no database, no sidecar.
         </p>
 
         <div class="flex flex-col sm:flex-row gap-4 justify-center">
@@ -186,8 +186,8 @@ const colorClasses: Record<string, { bg: string; text: string }> = {
             <dd class="text-2xl font-bold text-secondary">~1.2 µs</dd>
           </div>
           <div class="card py-4">
-            <dt class="text-sm text-foreground-muted">Static gateway binary</dt>
-            <dd class="text-2xl font-bold text-accent">~30 MB</dd>
+            <dt class="text-sm text-foreground-muted">Gateway binary</dt>
+            <dd class="text-2xl font-bold text-accent">28&ndash;37 MB</dd>
           </div>
         </dl>
         <p class="text-xs text-foreground-muted mt-4">
@@ -317,8 +317,8 @@ const colorClasses: Record<string, { bg: string; text: string }> = {
           <h3 class="text-xl font-semibold mb-3">Verify and serve</h3>
           <p class="text-foreground-muted">
             <code class="text-accent">barbacane serve</code> checks the artifact's integrity
-            and signature before it serves a single request, then hot-reloads new versions
-            without dropping connections.
+            and signature before it serves a single request, then hot-reloads the versions a
+            control plane deploys, without dropping connections.
           </p>
         </div>
       </div>
@@ -458,7 +458,7 @@ const colorClasses: Record<string, { bg: string; text: string }> = {
           <ul class="space-y-2 text-foreground-muted text-sm">
             {[
               'Run from a single artifact file, with or without a control plane',
-              'Hot reload without restarts or dropped connections',
+              'Hot reload of deployed artifacts, without restarts or dropped connections',
               'Keep serving the last artifact if the control plane goes away',
               'TLS termination, mTLS to upstreams and FIPS 140-3 mode',
               'Admin endpoints for health, metrics and provenance',

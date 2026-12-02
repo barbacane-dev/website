@@ -7,6 +7,8 @@ tags: ["barbacane", "spec-driven", "ai-gateway", "ways-of-working", "opinion"]
 draft: false
 ---
 
+> **Barbacane 1.0 no longer includes the AI gateway middlewares this post describes.** [Less is better](/blog/less-is-better/) explains why. The rest of the post holds for 1.0.
+
 *A manifesto is a set of good intentions. Good intentions drift. So we stopped writing them down and started compiling them.*
 
 I read [The Token Manifesto](https://www.touilleur-express.fr/2026/07/17/the-token-manifesto) this morning, and it stuck. It's a satirical rewrite of the Agile Manifesto for the age of large language models, and like the best satire it's mostly just true. Its values, stripped of the wink:
@@ -38,21 +40,23 @@ So let me read the manifesto through that lens. Each of its values is a good int
 
 The manifesto wants the smallest thing that works. So do we, but we mean it structurally. A traditional gateway is a pile of routing rules, middleware YAML, auth config, and rate-limit tables, none of which the API spec knows about. That surface area is where sophistication hides and where bugs breed.
 
-Barbacane collapses it. Routing, validation, auth, rate limits, and AI policy are all declared inline on the operation they govern, in the spec you already write:
+Barbacane collapses it. Routing, validation, auth and rate limits are all declared inline on the operation they govern, in the spec you already write:
 
 ```yaml
 paths:
-  /v1/chat/completions:
+  /v1/orders:
     post:
-      operationId: chatCompletions
+      operationId: createOrder
+      security:
+        - oidc: []
       x-barbacane-middlewares:
-        - name: jwt-auth
-          config: { issuer: "https://auth.example/", audience: ai-gateway }
-        - name: ai-token-limit
+        - name: oidc-auth
+          config: { issuer_url: "https://auth.example/", audience: orders-api }
+        - name: rate-limit
           config:
-            partition_key: "header:x-auth-sub"
-            profiles:
-              standard: { quota: 100000, window: 60 }
+            quota: 100
+            window: 60
+            partition_key: "context:auth.sub"
 ```
 
 The compiler seals it into a `.bca` artifact, pinned plugin WASM included. Nothing is fetched at request time. There's no sophisticated second system to reason about, because there's no second system. Brevity as an architectural guarantee, not a resolution someone has to keep.
