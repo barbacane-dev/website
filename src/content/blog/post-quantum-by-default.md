@@ -1,7 +1,7 @@
 ---
 title: "Post-quantum by default: Barbacane and the NSA's advisory"
 description: "On December 2 the NSA told vendors of national security systems to move to post-quantum cryptography now. Here is where Barbacane stood that morning, what changes in 1.0.0-rc.6, and what is still open."
-publishDate: 2026-12-03
+publishDate: 2026-12-04
 author: "Nicolas Dreno"
 tags: ["barbacane", "security", "post-quantum", "tls", "compliance"]
 draft: false
@@ -11,7 +11,7 @@ draft: false
 
 On December 2, the NSA advised the owners, operators and vendors of National Security Systems to immediately accelerate their move to post-quantum cryptography. It cited discoveries that AI companies had disclosed to the government, without naming them. The same day, the NSA, CISA and the Office of the National Cyber Director said in a joint statement that those discoveries do not present an immediate and widespread threat, and asked organisations to upgrade expeditiously. No deadline moved: CNSA 2.0, the NSA's algorithm suite for national security systems, still applies to new acquisitions from January 2027.
 
-Barbacane sits in front of your APIs, so its cryptography is your cryptography. Here is what it did on December 2, what changes in the next release, and what we have not done yet.
+Barbacane sits in front of your APIs, so its cryptography is your cryptography. Here is what it did on December 2, what changes in 1.0.0-rc.6, released on December 4, and what we have not done yet.
 
 ## Where Barbacane stood on December 2
 
@@ -48,14 +48,20 @@ Ed25519 stays the default, and moving to ML-DSA-87 is an ordinary key rotation. 
 
 ## What is still open
 
-- **JWT verification.** `jwt-auth` and `oidc-auth` verify RSA and ECDSA signatures. ML-DSA for JOSE was published as RFC 9964 in May, and identity providers are starting to issue such tokens. Supporting it is next on our list.
+- **JWT verification.** `jwt-auth` and `oidc-auth` verify RSA and ECDSA signatures. ML-DSA for JOSE was published as RFC 9964 in May, and Authentik already issues such tokens. Supporting it is next on our list, and its tests are already written (see below).
 - **Release signing.** Our container images are signed with Sigstore, whose signatures are ECDSA P-256 today. Sigstore plans a post-quantum instance for 2027, and we will move when it exists.
 - **SHA-256.** Artifact hashes are SHA-256, which known quantum algorithms weaken only modestly. CNSA 2.0 asks for SHA-384 or SHA-512, which would take a new version of the artifact format.
 
 None of these is exposed to recording now and decrypting later: a forged signature needs a quantum computer at the moment it is checked, and none exists. They stay on the list, because the time to change a root of trust is before you have to.
 
+## Tests anyone can use
+
+ML-DSA for JOSE is new, and a verifier can get it wrong in ways the RFC's examples do not catch: accepting a signature made with a context string, or a valid signature under a header that names another parameter set. Before writing our own support, we wrote the tests, and published them on their own: [jose-pq-vectors](https://github.com/barbacane-dev/jose-pq-vectors), test vectors for RFC 9964 in plain JSON, dedicated to the public domain. For each parameter set there is the RFC's example, tokens a verifier must accept and tokens it must reject, each with its reason, plus real tokens from Authentik to check interoperability.
+
+We ran them against go-jose, panva/jose and the ML-DSA support proposed for Rust's jsonwebtoken, and [shared the results](https://github.com/Keats/jsonwebtoken/pull/535#issuecomment-7405137057) on that pull request. All three reject every token they must. The vectors will be the tests of Barbacane's own verifier, and a runner for another library is welcome.
+
 ## Why defaults
 
 Most deployments of any software run with the settings it ships. So the question we ask of every security feature is what someone gets without configuring anything. For post-quantum key exchange, the answer was already yes. With 1.0.0-rc.6, it is also TLS 1.3, a policy to require more, a metric to know when you can, and a signature for your artifacts that a quantum computer cannot forge.
 
-If you run Barbacane, the advisory comes down to three steps: upgrade, watch one metric, and decide whether to rotate your signing key. If you are evaluating gateways for a system that falls under CNSA 2.0, the [CLI reference](https://docs.barbacane.dev/reference/cli.html#tls-policy) shows the policy, and the cryptography page shows the rest.
+If you run Barbacane, the advisory comes down to three steps: [upgrade](https://github.com/barbacane-dev/barbacane/releases/tag/v1.0.0-rc.6), watch one metric, and decide whether to rotate your signing key. If you are evaluating gateways for a system that falls under CNSA 2.0, the [CLI reference](https://docs.barbacane.dev/reference/cli.html#tls-policy) shows the policy, and the cryptography page shows the rest.
