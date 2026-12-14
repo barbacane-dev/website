@@ -13,7 +13,7 @@ const boundaries = [
       { name: 'Unforgeable identity', text: 'The x-auth-* headers belong to the auth plugins: a spec cannot declare them (E1056), and the data plane drops any that a client sends.' },
       { name: 'Authentication and authorization', text: 'JWT, OIDC, OAuth2 introspection, API keys, Basic and LDAP, then consumer ACLs, CEL expressions or Open Policy Agent, per operation.' },
       { name: 'WAF', text: 'An OWASP CRS compatible rule set inspects requests and responses, in scoring or blocking mode, with a per-transaction audit log.' },
-      { name: 'Bounded resources', text: 'A connection cap sheds load, header-read and TLS handshake timeouts close slow clients, and rate limits partition on the authenticated identity.' },
+      { name: 'Bounded resources', text: 'Caps on connections and on requests in flight shed load, first-byte, header and TLS handshake deadlines close slow or silent clients, and rate limits partition on the client address, or on the authenticated identity when the spec says so.' },
     ],
   },
   {
@@ -21,10 +21,10 @@ const boundaries = [
     title: 'Artifacts',
     lead: 'What runs is what you built, and you can prove it.',
     controls: [
-      { name: 'Checked at build time', text: 'Unknown plugins, configs a plugin schema rejects, route conflicts, invalid schemas and plaintext upstream URLs (E1031) fail the compile.' },
-      { name: 'Content hash', text: 'One SHA-256 hash covers the specs, routes, plugins, their declared capabilities and the WAF policy. The data plane recomputes it on every load.' },
-      { name: 'Ed25519 signatures', text: 'The compiler signs the hash. Pin the public key and the data plane refuses any artifact that is unsigned or signed by anyone else.' },
-      { name: 'Provenance', text: 'Each artifact records the Git commit it was built from, and drift detection flags data planes that run anything other than the expected artifact.' },
+      { name: 'Checked at build time', text: 'Unknown plugins and extensions, configs a plugin schema rejects, secret references in fields the client receives, route conflicts, invalid schemas and plaintext upstreams (E1031) fail the compile.' },
+      { name: 'Content hash', text: 'One SHA-256 hash covers the whole manifest: the specs, routes, plugins, their declared capabilities, the WAF policy and the build labels. The data plane recomputes it on every load.' },
+      { name: 'Signatures', text: 'The compiler signs the hash with Ed25519 or ML-DSA-87. Pin the public key and the data plane refuses any artifact that is unsigned or signed by anyone else, and, connected to a control plane, any deployment it did not sign for its project or older than the one it runs.' },
+      { name: 'Provenance', text: 'An artifact records the Git commit it was built from when the build passes it, and drift detection flags data planes that run anything other than the expected artifact.' },
     ],
   },
   {
@@ -44,7 +44,7 @@ const boundaries = [
     controls: [
       { name: 'Internal targets blocked', text: 'Plugin HTTP calls, broker and directory connections and WebSocket upstreams to loopback, link-local, private and cloud metadata addresses are refused by default.' },
       { name: 'No redirects', text: 'The plugin HTTP client does not follow redirects, so an allowed host cannot bounce a call to a forbidden one.' },
-      { name: 'TLS everywhere', text: 'rustls with AWS-LC, FIPS 140-3 ready, with mTLS to upstreams. No OpenSSL in the process.' },
+      { name: 'TLS everywhere', text: 'rustls with AWS-LC, FIPS 140-3 ready, with mTLS to upstreams and TLS to Kafka and NATS when configured. No OpenSSL in the process.' },
     ],
   },
   {
@@ -52,7 +52,7 @@ const boundaries = [
     title: 'Secrets',
     lead: 'Credentials never travel inside an artifact.',
     controls: [
-      { name: 'Resolved at runtime', text: 'Secrets are env:// or file:// references, resolved by the data plane when it loads the artifact.' },
+      { name: 'Resolved at runtime', text: 'Secrets are env:// or file:// references, resolved by the data plane when it loads the artifact, and refused in fields whose value reaches the client.' },
       { name: 'Confined files', text: 'file:// references must resolve inside one secrets directory, symbolic links included.' },
       { name: 'Plaintext flagged', text: 'A literal value in a field a plugin marks as secret is reported by the compiler (E1070) and by the vacuum linter.' },
     ],

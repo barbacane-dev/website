@@ -123,7 +123,7 @@ x-barbacane-middlewares:
       allowed_origins: ["https://app.example.com"]
   - name: correlation-id
     config:
-      header_name: "X-Request-ID"
+      header_name: "X-Correlation-ID"
       generate_if_missing: true
 ```
 
@@ -151,6 +151,7 @@ paths:
   /v1/users:
     get:
       deprecated: true
+      x-deprecation: "2026-06-30"
       x-sunset: "Sat, 31 Dec 2026 23:59:59 GMT"
       summary: Legacy user endpoint (use /v2/users)
       x-barbacane-dispatch:
@@ -159,7 +160,7 @@ paths:
           url: "https://legacy-monolith.internal"
 ```
 
-Clients receive `Deprecation: true` and `Sunset` headers, giving them time to migrate. When the sunset date arrives, simply remove the route from your spec.
+Clients receive `Deprecation` and `Sunset` headers, giving them time to migrate. When the sunset date arrives, simply remove the route from your spec.
 
 #### Phase 5: Strangle - remove the legacy
 
@@ -226,7 +227,8 @@ Barbacane supports AsyncAPI 3.x, enabling sync-to-async bridging. Publish events
       name: kafka
       config:
         topic: "user-events"
-        brokers: "kafka:9092"
+        brokers: "kafka:9093"
+        tls: true
 ```
 
 This lets you decouple systems incrementally without rewriting consumers upfront.
@@ -257,7 +259,7 @@ rate(barbacane_request_duration_seconds_sum{path="/v1/users"}[5m])
 rate(barbacane_request_duration_seconds_count{path="/v1/users"}[5m])
 
 # Monitor SLO violations on migrated endpoints (requires observability middleware)
-increase(barbacane_plugin_observability_slo_violation{path="/users"}[1h])
+sum by (slo_ms) (increase(barbacane_plugin_observability_slo_violation_total[1h]))
 ```
 
 Use the built-in Grafana dashboards (available in the [Playground](https://github.com/barbacane-dev/playground)) to visualize traffic shifting, error rates, and middleware performance.

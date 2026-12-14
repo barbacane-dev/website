@@ -18,8 +18,8 @@ But what happens when your architecture has more than one spec?
 
 In a typical microservices setup, your API surface isn't described by a single file. Whether you're working contract-first or generating specs from code, you end up with multiple specifications:
 
-- A **User Service** with its own `openapi.yaml`
-- An **Order Service** with its own `openapi.yaml`
+- A **User Service** with its own OpenAPI spec
+- An **Order Service** with its own OpenAPI spec
 - An **Inventory Service** exposing both REST endpoints and event consumers, described across OpenAPI and AsyncAPI files
 - Event schemas scattered across repos
 
@@ -33,10 +33,10 @@ Barbacane's `compile` command accepts multiple specification files in a single i
 
 ```bash
 barbacane compile \
-  -s services/user-service/openapi.yaml \
-  -s services/order-service/openapi.yaml \
-  -s services/inventory-service/openapi.yaml \
-  -s services/inventory-service/asyncapi.yaml \
+  -s services/user-service/user.openapi.yaml \
+  -s services/order-service/order.openapi.yaml \
+  -s services/inventory-service/inventory.openapi.yaml \
+  -s services/inventory-service/inventory.asyncapi.yaml \
   -m barbacane.yaml \
   -o gateway.bca
 ```
@@ -86,24 +86,26 @@ No separate spec hosting. No stale docs. The gateway *is* the documentation serv
 Consider an e-commerce platform with four services:
 
 ```
-User Service      → openapi.yaml
-Order Service     → openapi.yaml
-Inventory Service → openapi.yaml + asyncapi.yaml
-Notification Svc  → asyncapi.yaml
+User Service      → user.openapi.yaml
+Order Service     → order.openapi.yaml
+Inventory Service → inventory.openapi.yaml + inventory.asyncapi.yaml
+Notification Svc  → notification.asyncapi.yaml
 ```
 
 Without multi-spec compilation, you'd deploy each service's gateway configuration independently, trusting that teams coordinated their path prefixes and schema versions. With Barbacane:
 
 ```bash
 barbacane compile \
-  -s services/user-service/openapi.yaml \
-  -s services/order-service/openapi.yaml \
-  -s services/inventory-service/openapi.yaml \
-  -s services/inventory-service/asyncapi.yaml \
-  -s services/notification-service/asyncapi.yaml \
+  -s services/user-service/user.openapi.yaml \
+  -s services/order-service/order.openapi.yaml \
+  -s services/inventory-service/inventory.openapi.yaml \
+  -s services/inventory-service/inventory.asyncapi.yaml \
+  -s services/notification-service/notification.asyncapi.yaml \
   -m barbacane.yaml \
   -o gateway.bca
 ```
+
+Each spec is stored in the artifact under its file name, so two specs named `openapi.yaml` fail the compile (`E1058`): name each after its service.
 
 If the Order Service accidentally defines a route that collides with the User Service, compilation fails. You find out in seconds, not after a deploy.
 
@@ -123,10 +125,10 @@ jobs:
       - name: Compile gateway artifact
         run: |
           barbacane compile \
-            -s services/user-service/openapi.yaml \
-            -s services/order-service/openapi.yaml \
-            -s services/inventory-service/openapi.yaml \
-            -s services/inventory-service/asyncapi.yaml \
+            -s services/user-service/user.openapi.yaml \
+            -s services/order-service/order.openapi.yaml \
+            -s services/inventory-service/inventory.openapi.yaml \
+            -s services/inventory-service/inventory.asyncapi.yaml \
             -m barbacane.yaml \
             -o gateway.bca
 ```
@@ -142,17 +144,17 @@ You don't have to compile everything at once. Start with your most critical serv
 ```bash
 # Start with two services
 barbacane compile \
-  -s user-service/openapi.yaml \
-  -s auth-service/openapi.yaml \
+  -s user-service/user.openapi.yaml \
+  -s auth-service/auth.openapi.yaml \
   -m barbacane.yaml \
   -o gateway.bca
 
 # Later, add event-driven services
 barbacane compile \
-  -s user-service/openapi.yaml \
-  -s auth-service/openapi.yaml \
-  -s order-service/openapi.yaml \
-  -s order-service/asyncapi.yaml \
+  -s user-service/user.openapi.yaml \
+  -s auth-service/auth.openapi.yaml \
+  -s order-service/order.openapi.yaml \
+  -s order-service/order.asyncapi.yaml \
   -m barbacane.yaml \
   -o gateway.bca
 ```

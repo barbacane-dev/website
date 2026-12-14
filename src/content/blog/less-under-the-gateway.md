@@ -45,6 +45,8 @@ Then the load test:
 
 About four times slower, with four times the memory, and that is with mimalloc as the allocator, since musl's own is known to struggle under threads. We have not pinned down the cause yet: the allocator on a static musl binary, musl's memory routines, or the WebAssembly runtime under musl are the candidates, and [barbacane#409](https://github.com/barbacane-dev/barbacane/issues/409) tracks it. It matters beyond images, because our release also ships musl tarballs.
 
+> **Update:** the cause tracked in [barbacane#409](https://github.com/barbacane-dev/barbacane/issues/409) is fixed. The static musl builds now answer up to 15% fewer requests per second than the glibc builds, most on proxied routes, and use about a quarter less memory, as the [installation guide](https://docs.barbacane.dev/guide/installation.html) says. The images below still run the glibc build.
+
 There was a second problem, quieter. With musl inside the binary and no package database, a scanner sees no operating-system packages at all. That is not the same as nothing to worry about: it means a musl advisory would be invisible to every scanner pointed at the image.
 
 ---

@@ -48,7 +48,7 @@ Ed25519 stays the default, and moving to ML-DSA-87 is an ordinary key rotation. 
 
 ## What is still open
 
-- **JWT verification.** `jwt-auth` and `oidc-auth` verify RSA and ECDSA signatures. ML-DSA for JOSE was published as RFC 9964 in May, and Authentik already issues such tokens. Supporting it is next on our list, and its tests are already written (see below).
+- **JWT verification**, done since 1.0.0-rc.7: `jwt-auth` and `oidc-auth` verify ML-DSA-44, ML-DSA-65 and ML-DSA-87 signatures (RFC 9964, published in May) besides RSA and ECDSA, tested against the vectors below. Authentik already issues such tokens.
 - **Release signing.** Our container images are signed with Sigstore, whose signatures are ECDSA P-256 today. Sigstore plans a post-quantum instance for 2027, and we will move when it exists.
 - **SHA-256.** Artifact hashes are SHA-256, which known quantum algorithms weaken only modestly. CNSA 2.0 asks for SHA-384 or SHA-512, which would take a new version of the artifact format.
 

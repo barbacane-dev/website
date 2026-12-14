@@ -63,6 +63,7 @@ paths:
   /v1/users:
     get:
       deprecated: true
+      x-deprecation: "2026-03-01"
       summary: List users (deprecated, use /v2/users)
       x-barbacane-dispatch:
         name: http-upstream
@@ -74,11 +75,11 @@ When a client calls a deprecated endpoint, Barbacane does three things automatic
 
 1. **Serves the request.** Deprecated does not mean removed. The endpoint still works, preserving backward compatibility during the migration window.
 
-2. **Injects a `Deprecation: true` response header** per [draft-ietf-httpapi-deprecation-header](https://datatracker.ietf.org/doc/draft-ietf-httpapi-deprecation-header/). Well-behaved HTTP clients and API tooling surface this automatically.
+2. **Injects a `Deprecation` response header** per [RFC 9745](https://www.rfc-editor.org/rfc/rfc9745.html), holding the date `x-deprecation` gives as `@` and the Unix time (`Deprecation: @1772323200`). `deprecated: true` alone carries no date, so it adds no header. Well-behaved HTTP clients and API tooling surface this automatically.
 
 3. **Increments a dedicated metric:** `barbacane_deprecated_route_requests_total`, labeled by method, path, and API name. This is the telemetry that makes retirement decisions data-driven.
 
-No middleware to configure. No plugin to enable. The `deprecated` field in your OpenAPI spec is all it takes.
+No middleware to configure. No plugin to enable. The `deprecated` field and an `x-deprecation` date in your OpenAPI spec are all it takes.
 
 ---
 
@@ -91,6 +92,7 @@ paths:
   /v1/users/{id}:
     get:
       deprecated: true
+      x-deprecation: "2026-03-01"
       x-sunset: "Sat, 01 Jun 2026 00:00:00 GMT"
       summary: Get user by ID (use /v2/users/{id})
       x-barbacane-dispatch:
@@ -103,7 +105,7 @@ The response now carries both signals:
 
 ```
 HTTP/1.1 200 OK
-Deprecation: true
+Deprecation: @1772323200
 Sunset: Sat, 01 Jun 2026 00:00:00 GMT
 Content-Type: application/json
 ```
@@ -181,7 +183,7 @@ The compiled artifact now contains exactly one spec. The `/__barbacane/specs` en
 In Barbacane's workflow, the full lifecycle of an API version, from introduction to deprecation to retirement, is captured in Git history:
 
 1. **Introduction:** A PR adds `specs/users-v1.yaml` and includes it in the compile command
-2. **Deprecation:** A PR adds `deprecated: true` and `x-sunset` to v1 operations
+2. **Deprecation:** A PR adds `deprecated: true`, `x-deprecation` and `x-sunset` to v1 operations
 3. **Retirement:** A PR removes v1 routes or the entire spec file
 
 Each transition is a reviewable, approvable change. The commit history answers questions that traditional gateways struggle with:
@@ -211,7 +213,7 @@ paths:
           config:
             quota: 10        # was 100
             window: 60
-            partition_key: "header:x-api-key"
+            partition_key: "context:auth.sub"   # the identity authentication set
 
 # specs/users-v2.yaml (current, full quota)
 paths:
@@ -222,7 +224,7 @@ paths:
           config:
             quota: 100
             window: 60
-            partition_key: "header:x-api-key"
+            partition_key: "context:auth.sub"   # the identity authentication set
 ```
 
 The deprecation policy is visible in the spec diff. A reviewer can see, in a single pull request, that v1's quota dropped from 100 to 10 while v2 remains unchanged. The intent is self-documenting.
@@ -258,7 +260,7 @@ When you remove a spec from compilation, the compiler produces a new artifact wi
 Barbacane's spec-driven model addresses the core challenge in API retirement: bridging the gap between intent and enforcement. But it's worth being precise about what it does and doesn't solve.
 
 **What this approach gives you:**
-- **Zero-config deprecation.** `deprecated: true` in the spec → `Deprecation` header in the response → counter in Prometheus. No middleware, no plugins.
+- **Zero-config deprecation.** `deprecated: true` and an `x-deprecation` date in the spec → `Deprecation` header in the response → counter in Prometheus. No middleware, no plugins.
 - **Standards-compliant sunset signaling.** RFC 8594 `Sunset` header via `x-sunset`, machine-readable by any HTTP-aware tooling.
 - **Atomic retirement.** Removing a spec removes all its routes, middleware, and configuration in one operation. No partial states.
 - **Auditable lifecycle.** Every transition is a Git commit with a reviewable diff.
