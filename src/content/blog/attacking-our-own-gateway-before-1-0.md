@@ -41,7 +41,7 @@ Every attack is an automated probe that asserts the **safe** behaviour, so a fai
 
 Findings are tracked in the test itself. When a probe reproduces a known finding, its case is marked as a *strict* expected failure: the run stays green while the finding reproduces, and turns red the day the case starts passing. That red is how a fix announces itself, and it announces itself against the published images of the release that ships it, not against a branch on a laptop.
 
-We did not want to rely on our own imagination for the attacks, so the test also replays other people's bad days. API gateways and proxies tend to fail in the same ways, and their published vulnerabilities are a catalogue of those ways. We turned advisories from Envoy, Kong, Apache APISIX, Spring Cloud Gateway, Traefik, Pingora, nginx, HAProxy and many others, plus the web application firewalls, plugin runtimes and Rust crates Barbacane builds on, and public research on request smuggling, cache poisoning and parser differentials, into **345 scenarios**. 215 have a probe. 69 do not apply to Barbacane, describe behaviour that is by design, or cannot be replayed in the test setup, each with a recorded reason. 61 have not been replayed yet.
+We did not want to rely on our own imagination for the attacks, so the test also replays other people's bad days. API gateways and proxies tend to fail in the same ways, and their published vulnerabilities are a catalogue of those ways. We turned advisories from Envoy, Kong, Apache APISIX, Spring Cloud Gateway, Traefik, Pingora, nginx, HAProxy and many others, plus the web application firewalls, plugin runtimes and Rust crates Barbacane builds on, and public research on request smuggling, cache poisoning and parser differentials, into **345 scenarios**, and settled every one. 242 are replayed by a probe. The other 103 were settled without one, each with its reason recorded: the version of a dependency Barbacane ships already has the fix, reading the code rules the attack out, or the test setup cannot replay it (a power cut in the middle of a write, for example).
 
 ---
 
@@ -148,7 +148,7 @@ Every advisory is listed on the [repository's security page](https://github.com/
 
 - **We know the code.** That helped us test thoroughly where we looked, and it means an outside tester may look where we did not. This was not an independent audit.
 - **A probe shows that one attack fails.** It does not show that no other attack succeeds.
-- **Scope.** The test covered the official plugins in the configurations it compiled. Custom plugins and other configurations were not tested, and 61 scenarios in the catalogue have not been replayed yet.
+- **Scope.** The test covered the official plugins in the configurations it compiled. Custom plugins and other configurations were not tested.
 
 The campaign keeps running until 1.0.0, and every release that fixes a finding goes through it again. If you find something we missed, please report it privately through the [security policy](https://github.com/barbacane-dev/barbacane/security/policy).
 
