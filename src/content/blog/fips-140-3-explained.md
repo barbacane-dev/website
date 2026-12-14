@@ -70,10 +70,10 @@ cargo build -p barbacane --release --features fips
 With FIPS mode enabled:
 
 - Only FIPS-approved cipher suites are offered, AES-GCM with ECDHE key exchange, with non-approved suites like ChaCha20-Poly1305 removed, so a client cannot negotiate down to something non-approved.
-- The crypto path runs entirely through the validated AWS-LC module. No OpenSSL, no second build system.
-- You can verify the active cryptographic provider at runtime with `GET /provenance` on the admin API, so the evidence is observable, not just asserted.
+- The data plane's TLS, JWT signature checks, artifact signatures, random bytes and SHA-256 run through the validated AWS-LC module. No OpenSSL, no second build system. The [FIPS guide](https://docs.barbacane.dev/guide/fips.html) lists what stays outside: UUIDs, cryptography a plugin computes itself inside WebAssembly (SigV4 signing in `s3`), and the control plane, which has no FIPS build.
+- CI builds the data plane with the `fips` feature on every change and checks that FIPS mode is on for every TLS policy, and the guide shows how to check it in your own deployment, so the evidence is observable, not just asserted.
 
-The evidence chain a reviewer wants is short and checkable: build flag, validated module, enforced cipher suites, runtime verification. That is the difference between "we use FIPS-approved crypto" as a claim and as something you can demonstrate.
+The evidence chain a reviewer wants is short and checkable: build flag, validated module, enforced cipher suites, a check of FIPS mode. That is the difference between "we use FIPS-approved crypto" as a claim and as something you can demonstrate.
 
 ---
 

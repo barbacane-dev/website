@@ -81,7 +81,7 @@ The gateway also serves the compiled specs at `/__barbacane/specs` — stripped 
 
 #### Continuous drift detection
 
-Even with immutable artifacts, a compliance concern remains: how do you know every data plane is actually running the artifact you deployed? Barbacane's control plane solves this with automatic drift detection. Each data plane reports its `artifact_hash` in WebSocket heartbeats (every 30 seconds). The control plane compares the reported hash against the expected artifact and flags any mismatch — with an amber warning in the Web UI, a `drift_detected` flag on the `/provenance` endpoint, and a warning log on the data plane itself.
+Even with immutable artifacts, a compliance concern remains: how do you know every data plane is actually running the artifact you deployed? Barbacane's control plane solves this with automatic drift detection. Each data plane reports its `artifact_hash` in WebSocket heartbeats (every 30 seconds). The control plane compares the reported hash against the expected artifact and flags any mismatch: the control plane's data plane list (`GET /projects/{id}/data-planes`) marks it with `drift_detected`, the data plane's `/provenance` endpoint carries the same flag, and the data plane logs a warning.
 
 For SOC 2 CC7.2 and ISO 27001 A.12.4, this provides evidence that your fleet is running the approved configuration — not just that you deployed it once and hoped for the best. When an auditor asks "how do you know all nodes were running the same policy last Tuesday?", the answer is a heartbeat log showing hash verification every 30 seconds.
 

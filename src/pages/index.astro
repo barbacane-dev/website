@@ -572,10 +572,11 @@ const colorClasses: Record<string, { bg: string; text: string }> = {
               <span class="text-foreground-muted"># Try the playground with Docker</span><br>
               <span class="text-primary">git</span> clone https://github.com/barbacane-dev/playground<br>
               <span class="text-primary">cd</span> playground && <span class="text-primary">docker-compose</span> up -d<br><br>
-              <span class="text-foreground-muted"># Or install from source</span><br>
-              <span class="text-primary">cargo</span> install barbacane<br>
-              <span class="text-primary">barbacane</span> compile --spec api.yaml --manifest barbacane.yaml --output api.bca<br>
-              <span class="text-primary">barbacane</span> serve --artifact api.bca
+              <span class="text-foreground-muted"># Or install from source, sign what you compile, pin the key you serve</span><br>
+              <span class="text-primary">cargo</span> install barbacane --version 1.0.0-rc.11<br>
+              <span class="text-primary">barbacane</span> key generate --out signing.pk8<br>
+              BARBACANE_SIGNING_KEY=signing.pk8 <span class="text-primary">barbacane</span> compile --spec api.yaml --manifest barbacane.yaml --output api.bca<br>
+              BARBACANE_TRUSTED_PUBKEY=$(<span class="text-primary">barbacane</span> key public --key signing.pk8) <span class="text-primary">barbacane</span> serve --artifact api.bca
             </code>
           </div>
 

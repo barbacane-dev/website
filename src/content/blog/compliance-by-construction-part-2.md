@@ -87,11 +87,11 @@ When FIPS mode is enabled:
 - Only FIPS-approved cipher suites are available (AES-GCM with ECDHE key exchange; no ChaCha20)
 - TLS Extended Master Secret (EMS) is required for TLS 1.2 connections
 - The cryptographic module performs a power-on self-test at startup to verify integrity
-- All TLS connections — both ingress and egress — use the validated module
+- All of the data plane's TLS connections, inbound and outbound, use the validated module; the control plane has no FIPS build
 
 This matters for compliance because the cryptographic boundary is verifiable. You can point to the specific NIST certificate, show the build flag that activates it, and demonstrate that the runtime enforces it. There's no ambiguity about whether "the right crypto library" was linked or whether a configuration option silently fell back to a non-validated path.
 
-For FedRAMP, CMMC, and any framework that requires FIPS 140 cryptography, the evidence chain is: build flag → certified module → enforced cipher suites. You can verify the active crypto provider at runtime via `GET /provenance` on the admin port.
+For FedRAMP, CMMC, and any framework that requires FIPS 140 cryptography, the evidence chain is: build flag → certified module → enforced cipher suites. The [FIPS guide](https://docs.barbacane.dev/guide/fips.html) shows how to check FIPS mode in a running deployment, and lists the cryptography that stays outside the module.
 
 ---
 
