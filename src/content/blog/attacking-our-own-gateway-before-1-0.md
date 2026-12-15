@@ -1,6 +1,6 @@
 ---
-title: "We attacked our own API gateway before 1.0: 62 findings and what they taught us"
-description: "Before tagging Barbacane 1.0, we ran a penetration test against its released images, behind real proxies and in front of real upstreams. It found 62 vulnerabilities across five release candidates. Here is how we ran it, what broke, what held, and what we changed."
+title: "We attacked our own API gateway before 1.0: 69 findings and what they taught us"
+description: "Before tagging Barbacane 1.0, we ran a penetration test against its released images, behind real proxies and in front of real upstreams. It found 69 vulnerabilities across five release candidates. Here is how we ran it, what broke, what held, and what we changed."
 publishDate: 2026-12-15
 author: "Nicolas Dreno"
 tags: ["barbacane", "security", "penetration-testing", "api-gateway", "waf", "http", "rust"]
@@ -11,9 +11,9 @@ draft: true
 
 In June we wrote about [the security harness](/blog/building-a-security-harness-in-rust/) that runs in Barbacane's CI: adversarial integration tests, fuzzing, property tests, all asserting the boundaries we designed. That harness is good at keeping a known boundary from regressing. It is less good at finding the boundary nobody thought to draw, because the people who write the tests are the people who designed the system.
 
-So before tagging 1.0, we changed the question. Instead of "does each boundary hold?", we asked "what does an attacker get from the release a user actually downloads?". We attacked the released container images, configured the way users run them, from 1.0.0-rc.7 through 1.0.0-rc.11.
+So before tagging 1.0, we changed the question. Instead of "does each boundary hold?", we asked "what does an attacker get from the release a user actually downloads?". We attacked the released container images, configured the way users run them, from 1.0.0-rc.7 through 1.0.0-rc.12.
 
-The result: **62 findings** (4 high, 19 medium, 39 low), fixed across four release candidates and published as **22 security advisories**. This post covers how the test worked, the patterns behind the findings, what held up, and what we changed in Barbacane because of it.
+The result: **69 findings** (4 high, 19 medium, 46 low). 67 are fixed, across five release candidates, and published as **23 security advisories**; the other two are documented. This post covers how the test worked, the patterns behind the findings, what held up, and what we changed in Barbacane because of it.
 
 One thing up front: we ran this test ourselves. It is not an independent audit, and the [limits section](#what-this-test-does-not-tell-you) is there so you can weigh it accordingly.
 
@@ -37,7 +37,7 @@ That last point matters more than it looks. Most of what we found lives between 
 
 ### How the probes work
 
-Every attack is an automated probe that asserts the **safe** behaviour, so a failing probe is a finding. Probes send raw HTTP/1.1 bytes and hand-built HTTP/2 frames wherever a client library would tidy the request up before sending it. When an upstream is involved, the probe sends the same request through the gateway and compares the gateway's decision with what each upstream did with it. A full run against a release is about 2,060 cases.
+Every attack is an automated probe that asserts the **safe** behaviour, so a failing probe is a finding. Probes send raw HTTP/1.1 bytes and hand-built HTTP/2 frames wherever a client library would tidy the request up before sending it. When an upstream is involved, the probe sends the same request through the gateway and compares the gateway's decision with what each upstream did with it. A full run against a release is about 2,180 cases.
 
 Findings are tracked in the test itself. When a probe reproduces a known finding, its case is marked as a *strict* expected failure: the run stays green while the finding reproduces, and turns red the day the case starts passing. That red is how a fix announces itself, and it announces itself against the published images of the release that ships it, not against a branch on a laptop.
 
@@ -123,7 +123,7 @@ Absent findings are weak evidence (more on that below), but they are still evide
 - **Token forgery.** Forged, misbound and expired tokens were refused, a failing issuer admitted nothing, and LDAP injection did not change who a request authenticated as.
 - **Tampered artifacts.** The data plane refused every signed artifact the probes altered: changed routes, plugins, specs, capabilities, firewall policy, signature, an added key, duplicate members. Two gaps turned up anyway, both first found by reading the code: fields the artifact hash left out, which could be edited in a signed artifact, and a sparse archive member that expanded past the size limit before the signature was checked. Both are fixed in 1.0.0-rc.10.
 
-The run against 1.0.0-rc.11 found nothing new: every case passed except those of the two findings we documented rather than fixed (see below).
+The run against 1.0.0-rc.12 passes every case except those of the two findings we documented rather than fixed (see below).
 
 ---
 
@@ -137,8 +137,11 @@ Each confirmed finding got a CVSS 4.0 severity and a private GitHub security adv
 | 1.0.0-rc.9 | 12 | 5 |
 | 1.0.0-rc.10 | 38 | 11 |
 | 1.0.0-rc.11 | 1 | 1 |
+| 1.0.0-rc.12 | 7 | 1 |
 
-Two findings are not fixed in code, by choice, and are documented instead. An upstream that routes case-insensitively (Express does by default) can serve a route the gateway did not select, since the gateway follows the RFC and treats paths as case-sensitive. And the Core Rule Set at paranoia level 1 does not inspect path parameters or custom headers for SQL injection; constrain those with a `pattern` or `format` in your spec. Ten of the 62 findings came from reading the code rather than from a probe.
+The run against 1.0.0-rc.11 found nothing new among the existing probes. The seven findings fixed in 1.0.0-rc.12 came from replaying the catalogue's last scenarios against it, all low: the admin listener answered for any host name, so a page using DNS rebinding could read its metrics through a browser on the gateway host; a client could choose the trace id its request was recorded under; the built-in endpoints allowed every origin; and smaller issues in plugin metric labels, remote plugin downloads, `barbacane init` and WebSocket relays across a reload.
+
+Two findings are not fixed in code, by choice, and are documented instead. An upstream that routes case-insensitively (Express does by default) can serve a route the gateway did not select, since the gateway follows the RFC and treats paths as case-sensitive. And the Core Rule Set at paranoia level 1 does not inspect path parameters or custom headers for SQL injection; constrain those with a `pattern` or `format` in your spec. 13 of the 69 findings came from reading the code rather than from a probe.
 
 Every advisory is listed on the [repository's security page](https://github.com/barbacane-dev/barbacane/security/advisories).
 
