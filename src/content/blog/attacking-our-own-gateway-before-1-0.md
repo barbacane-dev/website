@@ -4,7 +4,7 @@ description: "Before tagging Barbacane 1.0, we ran a penetration test against it
 publishDate: 2026-12-15
 author: "Nicolas Dreno"
 tags: ["barbacane", "security", "penetration-testing", "api-gateway", "waf", "http", "rust"]
-draft: true
+draft: false
 ---
 
 *A test suite tells you whether the gateway does what you designed. A penetration test tells you what it does when someone else decides what the request looks like.*
@@ -129,7 +129,7 @@ The run against 1.0.0-rc.12 passes every case except those of the two findings w
 
 ### How we handled findings
 
-Each confirmed finding got a CVSS 4.0 severity and a private GitHub security advisory. Each fix came with a regression test that fails without it, and the finding's probe had to pass against the published release. Fixes stayed private until the release that shipped them, then the advisories went public, release candidates included. Low-severity findings of one release share an advisory.
+Each confirmed finding got a severity (high, medium or low), and each one we fixed got a private GitHub security advisory. Code fixes came with regression tests, almost all shown to fail without the fix; a few findings were fixed in documentation or example configuration. Where a finding has a probe, the probe had to pass against the published release. Fixes stayed private until the release that shipped them, then the advisories went public, release candidates included. Low-severity findings of one release share an advisory.
 
 | Release | Findings fixed | Advisories |
 |---------|----------------|------------|
