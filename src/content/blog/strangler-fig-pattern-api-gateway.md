@@ -272,7 +272,7 @@ Use the built-in Grafana dashboards (available in the [Playground](https://githu
    ```bash
    git clone https://github.com/barbacane-dev/playground
    cd playground && docker-compose up -d
-   # Gateway: http://localhost:8080 | Control Plane: http://localhost:3001
+   # Gateway: http://localhost:8080 | Control Plane: http://localhost:9091
    ```
 
 2. **Read the Docs**: Full reference at [docs.barbacane.dev](https://docs.barbacane.dev)

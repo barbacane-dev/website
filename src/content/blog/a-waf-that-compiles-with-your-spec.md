@@ -86,7 +86,7 @@ This is the difference between a WAF that blocks and a WAF you can operate. Tuni
 
 ### Where it sits, and what it costs
 
-The WAF runs after spec validation and before the middleware chain. That order is deliberate. The spec has already said what the request may look like, so by the time the rule set sees a request it is dealing with something that is schema-valid and still wants inspecting. Positive model first, negative model second, both declared on the same spec.
+The WAF runs once the route is known and the body is read, before spec validation and the middleware chain. An attack shape is refused before anything else runs on it, and a schema-valid `?q=1' OR 1=1--` is exactly what the rule set exists to catch. Spec validation then refuses whatever the spec does not declare, and a request the WAF allowed but validation refused still appears in the audit log. Negative model first, positive model second, both declared on the same spec.
 
 It is not free. Measured through a real gateway with full CRS at paranoia level 1, inspection runs around 2 ms mean, which is enormous next to the roughly 1.2 microseconds spec validation costs. A WAF is a real per-request budget, so enable it where it earns its place rather than globally by reflex, and start at a lower paranoia level until you have tuned out the false positives. This is not a criticism of the design; it is what a full rule set costs in any implementation, and it is comparable to the alternatives. The honest move is to make the cost visible rather than hide it.
 
