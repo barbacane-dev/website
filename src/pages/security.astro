@@ -12,7 +12,7 @@ const boundaries = [
       { name: 'Header allowlist', text: 'Only a fixed baseline, the declared header parameters and the headers of the applicable security schemes reach the middleware chain. Everything else is dropped at ingress.' },
       { name: 'Unforgeable identity', text: 'The x-auth-* headers belong to the auth plugins: a spec cannot declare them (E1056), and the data plane drops any that a client sends.' },
       { name: 'Authentication and authorization', text: 'JWT, OIDC, OAuth2 introspection, API keys, Basic and LDAP, then consumer ACLs, CEL expressions or Open Policy Agent, per operation.' },
-      { name: 'WAF', text: 'An OWASP CRS compatible rule set inspects requests and responses, in scoring or blocking mode, with a per-transaction audit log.' },
+      { name: 'WAF', text: 'An OWASP CRS compatible rule set inspects requests and responses, in detection-only or blocking mode, with a per-transaction audit log.' },
       { name: 'Bounded resources', text: 'Caps on connections and on requests in flight shed load, first-byte, header and TLS handshake deadlines close slow or silent clients, and rate limits partition on the client address, or on the authenticated identity when the spec says so.' },
     ],
   },
@@ -44,7 +44,7 @@ const boundaries = [
     controls: [
       { name: 'Internal targets blocked', text: 'Plugin HTTP calls, broker and directory connections and WebSocket upstreams to loopback, link-local, private and cloud metadata addresses are refused by default.' },
       { name: 'No redirects', text: 'The plugin HTTP client does not follow redirects, so an allowed host cannot bounce a call to a forbidden one.' },
-      { name: 'TLS everywhere', text: 'rustls with AWS-LC, FIPS 140-3 ready, with mTLS to upstreams and TLS to Kafka and NATS when configured. No OpenSSL in the process.' },
+      { name: 'TLS everywhere', text: 'rustls with AWS-LC, whose FIPS 140-3 validated module a build with the fips feature uses, with mTLS to upstreams and TLS to Kafka and NATS when configured. No OpenSSL in the process.' },
     ],
   },
   {

@@ -7,6 +7,10 @@ const faq = [
     answer: "Yes. All features are available to everyone with no gating. The source code is published under AGPLv3, which is free to use as long as you comply with its copyleft terms. If you cannot comply with AGPLv3 (e.g. you want to run it as a managed service without publishing modifications), a commercial license is free for small teams (up to €1M ARR, 10 employees) and non-profits.",
   },
   {
+    question: "Can I write a proprietary plugin?",
+    answer: "Yes. The crates a plugin builds on (the plugin SDK, its macros and the SigV4 signer) are licensed under the MIT License or the Apache License 2.0, and the AGPLv3 text includes an additional permission for plugins: a WebAssembly module that interacts with Barbacane only through its plugin interface does not become subject to the AGPLv3 by running in Barbacane. You may sell your plugin or keep it private. The official plugins are under the AGPLv3.",
+  },
+  {
     question: "What if I do not need paid services?",
     answer: "That is perfectly fine. Use Barbacane freely, contribute to the project if you can, and reach out when you need help. Our documentation, GitHub issues, and community channels are available to everyone.",
   },
@@ -360,6 +364,18 @@ const faqStructuredData = {
               copyleft terms. If you can't comply with AGPLv3 (e.g. you want to run it as a
               managed service without publishing modifications), a commercial license is free for
               small teams (&le;&thinsp;€1&thinsp;M ARR, &le;&thinsp;10 employees) and non-profits.
+            </p>
+          </div>
+
+          <div class="card">
+            <h3 class="text-lg font-semibold mb-2">Can I write a proprietary plugin?</h3>
+            <p class="text-foreground-muted">
+              Yes. The crates a plugin builds on (the plugin SDK, its macros and the SigV4
+              signer) are licensed under the MIT License or the Apache License 2.0, and the
+              AGPLv3 text includes an additional permission for plugins: a WebAssembly module that
+              interacts with Barbacane only through its plugin interface does not become subject
+              to the AGPLv3 by running in Barbacane. You may sell your plugin or keep it private.
+              The official plugins are under the AGPLv3.
             </p>
           </div>
 

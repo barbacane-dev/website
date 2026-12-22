@@ -127,7 +127,7 @@ const features = [
   { title: 'Transformation', icon: icons.swap, color: 'accent', text: 'Declarative rewrites of headers, query parameters, paths and JSON bodies, in both directions.' },
   { title: 'Observability', icon: icons.chart, color: 'primary', text: 'Prometheus metrics, OpenTelemetry traces with W3C Trace Context, and structured JSON logs.' },
   { title: 'Events and storage', icon: icons.terminal, color: 'secondary', text: 'AsyncAPI specs bridge HTTP to Kafka, NATS and AWS Lambda. S3 and WebSocket upstreams are first-class.' },
-  { title: 'FIPS 140-3 ready', icon: icons.badge, color: 'accent', text: 'TLS through rustls and AWS-LC, a NIST-certified FIPS 140-3 module. No OpenSSL dependency.' },
+  { title: 'FIPS 140-3 ready', icon: icons.badge, color: 'accent', text: 'TLS through rustls and AWS-LC. Built with the fips feature, the gateway uses AWS-LC\'s FIPS 140-3 validated module. No OpenSSL dependency.' },
   { title: 'Provenance', icon: icons.document, color: 'primary', text: 'Every artifact records its content hash and Git commit, and drift detection flags data planes running anything else.' },
   { title: 'WebAssembly plugins', icon: icons.puzzle, color: 'secondary', text: '29 official plugins, and your own via the Rust SDK or the documented ABI, each confined to the host functions it declares.' },
   { title: 'Control and data planes', icon: icons.server, color: 'accent', text: 'A control plane compiles and distributes artifacts. Data planes hot-reload them without dropping connections.' },
@@ -573,7 +573,7 @@ const colorClasses: Record<string, { bg: string; text: string }> = {
               <span class="text-primary">git</span> clone https://github.com/barbacane-dev/playground<br>
               <span class="text-primary">cd</span> playground && <span class="text-primary">docker-compose</span> up -d<br><br>
               <span class="text-foreground-muted"># Or install from source, sign what you compile, pin the key you serve</span><br>
-              <span class="text-primary">cargo</span> install barbacane --version 1.0.0-rc.11<br>
+              <span class="text-primary">cargo</span> install barbacane --version 1.0.0-rc.13<br>
               <span class="text-primary">barbacane</span> key generate --out signing.pk8<br>
               BARBACANE_SIGNING_KEY=signing.pk8 <span class="text-primary">barbacane</span> compile --spec api.yaml --manifest barbacane.yaml --output api.bca<br>
               BARBACANE_TRUSTED_PUBKEY=$(<span class="text-primary">barbacane</span> key public --key signing.pk8) <span class="text-primary">barbacane</span> serve --artifact api.bca

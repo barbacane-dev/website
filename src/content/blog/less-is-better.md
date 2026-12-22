@@ -75,7 +75,7 @@ You can see how this plays out, control by control, on our new [security page](/
 
 ### What this means if you used these features
 
-Barbacane 1.0 is a breaking release. If you rely on `ai-proxy`, the AI middlewares, MCP or the web UI, 0.12 keeps working as it does today, and the [changelog](https://github.com/barbacane-dev/barbacane/blob/main/CHANGELOG.md) lists every removal. The artifact format moves to version 8, so artifacts must be recompiled for 1.0.
+Barbacane 1.0 is a breaking release. If you rely on `ai-proxy`, the AI middlewares, MCP or the web UI, 0.12 keeps running them, but it does not get the fixes of the advisories published for the 1.0 release candidates, and gets no security fixes at all once 1.0.0 is out. The [changelog](https://github.com/barbacane-dev/barbacane/blob/main/CHANGELOG.md) lists every removal. The artifact format moves to version 10, so artifacts must be recompiled for 1.0.
 
 Our earlier articles about AI and MCP stay online. They are an honest record of what we explored, and the questions they raise about agents and APIs remain real. We just no longer think the answer belongs inside your gateway.
 

@@ -295,8 +295,9 @@ const faqStructuredData = {
             </div>
             <h3 class="text-lg font-semibold mb-2">FIPS 140-3 ready</h3>
             <p class="text-foreground-muted text-sm">
-              Built on rustls with AWS-LC, a NIST-certified FIPS 140-3 cryptographic
-              module. Enable FIPS mode with a single feature flag. No OpenSSL dependency.
+              Built on rustls with AWS-LC. Build the gateway from source with the
+              <code>fips</code> feature and it uses AWS-LC's FIPS 140-3 validated module;
+              the release binaries and images use the standard build. No OpenSSL dependency.
             </p>
           </div>
         </div>
