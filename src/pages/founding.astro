@@ -5,16 +5,16 @@ const benefits = [
   {
     name: 'Perpetual 1.x licence',
     text: 'Use, modify and deploy Barbacane under the Commercial License: 1.0.0 and every later 1.x release, for your organisation and the entities it controls, with no limit on instances, environments or traffic.',
-    fee: '[None, or a one-time fee of €X]',
+    fee: 'Set in the agreement',
   },
   {
     name: 'A better price for later major versions',
-    text: '[X]% off the list price of the commercial licence for 2.0 and each later major version, for as long as you keep it licensed.',
+    text: 'A founding discount on the list price of the commercial licence for 2.0 and each later major version, for as long as you keep it licensed.',
     fee: 'Included',
   },
   {
     name: 'Pro Support at a founding rate',
-    text: '[X]% off Pro Support, SLA-backed support during business hours with direct access to the maintainers, for the first [12] months. Optional.',
+    text: 'A founding discount on Pro Support, SLA-backed support during business hours with direct access to the maintainers. Optional.',
     fee: 'Pro Support price, less the discount',
   },
   {
@@ -30,16 +30,16 @@ const benefits = [
 ];
 
 const commitments = [
-  { name: 'Production use', text: 'Run Barbacane 1.x in production within [6] months of signing.' },
-  { name: 'A public reference', text: 'Your name and logo on barbacane.dev and in launch material, and a short case study or quote within [6] months. You approve every text before it is published.' },
-  { name: 'Feedback', text: 'A 45-minute roadmap and feedback call each quarter during the first [12] months.' },
+  { name: 'Production use', text: 'Run Barbacane 1.x in production within the time the agreement sets.' },
+  { name: 'A public reference', text: 'Your name and logo on barbacane.dev and in launch material, and a short case study or quote once you are in production. You approve every text before it is published.' },
+  { name: 'Feedback', text: 'A 45-minute roadmap and feedback call each quarter.' },
   { name: 'Reports', text: 'Bugs as GitHub issues, and vulnerabilities privately, as the security policy describes.' },
 ];
 
 const steps = [
   'Write to contact@barbacane.dev with the subject "Founding customer", your organisation\'s name and the planned use.',
   'A 30-minute call confirms eligibility and the production plan.',
-  'You sign the founding customer agreement and the Commercial License with [Licensor].',
+  'When you are ready to commit, you receive the founding customer agreement and the Commercial License to sign.',
   'An onboarding call agrees the production date and the first roadmap call.',
 ];
 
@@ -71,7 +71,7 @@ const check = 'M5 13l4 4L19 7';
         </p>
 
         <a href="mailto:contact@barbacane.dev?subject=Founding%20customer" class="btn-primary text-lg px-8 py-4">
-          Apply for a place
+          Register interest
         </a>
       </div>
     </div>
@@ -84,13 +84,13 @@ const check = 'M5 13l4 4L19 7';
         <h2 class="text-3xl sm:text-4xl font-bold mb-3 text-primary">Who can join</h2>
         <p class="text-xl text-foreground-muted mb-8">
           Any organisation that needs a paid commercial licence, until ten places are taken or
-          enrolment closes on 31 March 2027.
+          registration closes on 31 March 2027.
         </p>
         <ul class="grid md:grid-cols-2 gap-6">
           <li class="card"><h3 class="text-lg font-semibold mb-1">Paid tier only</h3><p class="text-foreground-muted text-sm">Annual recurring revenue above &euro;1M or more than 10 employees, and not a non-profit, academic institution or open-source project. Those get the commercial licence free already.</p></li>
           <li class="card"><h3 class="text-lg font-semibold mb-1">Ten places</h3><p class="text-foreground-muted text-sm">Counted in the order founding customer agreements are signed. One place per organisation, with the entities it controls.</p></li>
           <li class="card"><h3 class="text-lg font-semibold mb-1">Through a partner</h3><p class="text-foreground-muted text-sm">An organisation introduced by a Barbacane consulting partner may join. The place and the licence belong to the organisation.</p></li>
-          <li class="card"><h3 class="text-lg font-semibold mb-1">Open from 12 January 2027</h3><p class="text-foreground-muted text-sm">Enrolment runs until 31 March 2027, or until the tenth agreement is signed.</p></li>
+          <li class="card"><h3 class="text-lg font-semibold mb-1">Open from 12 January 2027</h3><p class="text-foreground-muted text-sm">Registration runs until 31 March 2027, or until the tenth agreement is signed.</p></li>
         </ul>
       </div>
     </div>
@@ -148,7 +148,7 @@ const check = 'M5 13l4 4L19 7';
         <ul class="space-y-3 text-foreground-muted">
           <li><strong class="text-foreground">Versions.</strong> Every release whose major version is 1. Version 2.0 and later are not included; the price benefit applies to them.</li>
           <li><strong class="text-foreground">Software.</strong> The gateway, the control plane, the command-line interface and the official plugins of each 1.x release. The plugin SDK crates are under MIT or Apache-2.0 and need no commercial licence.</li>
-          <li><strong class="text-foreground">Duration.</strong> The 1.x licence does not expire. It ends only on a material breach of the Commercial License not cured within [30] days of notice.</li>
+          <li><strong class="text-foreground">Duration.</strong> The 1.x licence does not expire. It ends only on a material breach of the Commercial License that is not cured after notice.</li>
           <li><strong class="text-foreground">Support.</strong> Not included: Pro Support is a separate agreement. Security fixes ship in public releases for the latest 1.x minor release, as the <a href="https://docs.barbacane.dev/reference/stability.html" class="text-primary underline">stability policy</a> states.</li>
           <li><strong class="text-foreground">Open source unchanged.</strong> Barbacane stays available to everyone under the AGPLv3.</li>
         </ul>
@@ -173,7 +173,7 @@ const check = 'M5 13l4 4L19 7';
           <p class="text-center text-foreground-muted mb-8">A place is held from the day the agreement is signed.</p>
           <div class="flex flex-col sm:flex-row gap-4 justify-center">
             <a href="mailto:contact@barbacane.dev?subject=Founding%20customer" class="btn-primary text-lg px-8 py-4">
-              Apply for a place
+              Register interest
             </a>
             <a href="/pricing/" class="btn-secondary text-lg px-8 py-4">
               Licensing and pricing
