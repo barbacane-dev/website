@@ -1,11 +1,10 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
+import { publishedPosts } from '../../site';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('blog', ({ data }) => {
-    return import.meta.env.PROD ? !data.draft : true;
-  });
+  const posts = await publishedPosts();
 
   return posts.map((post) => ({
     params: { slug: post.id },
@@ -32,6 +31,7 @@ const postUrl = `https://barbacane.dev/blog/${post.id}/`;
   title={`${post.data.title} - Barbacane Blog`}
   description={post.data.description}
   type="article"
+  markdownUrl={`/blog/${post.id}.md`}
   article={{
     publishedTime: post.data.publishDate.toISOString(),
     modifiedTime: post.data.updatedDate?.toISOString(),
@@ -118,6 +118,10 @@ const postUrl = `https://barbacane.dev/blog/${post.id}/`;
             </button>
           </div>
         </div>
+        <p class="text-foreground-muted text-sm mt-6">
+          <a href={`/blog/${post.id}.md`} class="hover:underline">This post in Markdown</a>
+          · <a href="/llms.txt" class="hover:underline">Every page, for AI agents (llms.txt)</a>
+        </p>
       </footer>
 
       <!-- Back to Blog -->
