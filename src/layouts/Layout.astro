@@ -1,5 +1,6 @@
 ---
 import ThemeToggle from '../components/ThemeToggle.astro';
+import { SITE_DESCRIPTION, SITE_URL } from '../site';
 
 interface Props {
   title: string;
@@ -13,18 +14,21 @@ interface Props {
   };
   ogImage?: string;
   structuredData?: Record<string, unknown> | Record<string, unknown>[];
+  /** The page in Markdown, for AI agents. */
+  markdownUrl?: string;
 }
 
 const {
   title,
-  description = "Barbacane is the light, zero-trust API gateway. It compiles your OpenAPI or AsyncAPI spec into a signed artifact and enforces it on every request: only declared operations route, every input is validated, and undeclared headers never reach your services. One static Rust binary, no database, no sidecar, a native WAF. Open source under the AGPLv3.",
+  description = SITE_DESCRIPTION,
   type = 'website',
   article,
   ogImage: customOgImage,
   structuredData: customStructuredData,
+  markdownUrl,
 } = Astro.props;
 
-const siteUrl = 'https://barbacane.dev';
+const siteUrl = SITE_URL;
 const canonicalUrl = new URL(Astro.url.pathname, siteUrl).href;
 const ogImage = customOgImage || `${siteUrl}/og-image.png`;
 
@@ -104,6 +108,7 @@ const structuredDataBlocks = customStructuredData
     <meta name="description" content={description} />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="canonical" href={canonicalUrl} />
+    {markdownUrl && <link rel="alternate" type="text/markdown" href={markdownUrl} />}
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
 
@@ -266,6 +271,7 @@ const structuredDataBlocks = customStructuredData
               <li><a href="/blog/" class="hover:text-primary transition-colors">Blog</a></li>
               <li><a href="https://docs.barbacane.dev" class="hover:text-primary transition-colors">Documentation</a></li>
               <li><a href="https://github.com/barbacane-dev/barbacane" class="hover:text-primary transition-colors">GitHub</a></li>
+              <li><a href="/llms.txt" class="hover:text-primary transition-colors">For AI agents (llms.txt)</a></li>
             </ul>
           </div>
 
