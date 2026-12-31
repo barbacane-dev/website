@@ -1,0 +1,186 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const benefits = [
+  {
+    name: 'Perpetual 1.x licence',
+    text: 'Use, modify and deploy Barbacane under the Commercial License: 1.0.0 and every later 1.x release, for your organisation and the entities it controls, with no limit on instances, environments or traffic.',
+    fee: 'Set in the agreement',
+  },
+  {
+    name: 'A better price for later major versions',
+    text: 'A founding discount on the list price of the commercial licence for 2.0 and each later major version, for as long as you keep it licensed.',
+    fee: 'Included',
+  },
+  {
+    name: 'Pro Support at a founding rate',
+    text: 'A founding discount on Pro Support, SLA-backed support during business hours with direct access to the maintainers. Optional.',
+    fee: 'Pro Support price, less the discount',
+  },
+  {
+    name: 'Early access',
+    text: 'Release candidates and roadmap previews before they are published, and a seat on the quarterly founding customer roadmap call.',
+    fee: 'Included',
+  },
+  {
+    name: 'Listing',
+    text: 'Named as a founding customer on barbacane.dev, with your agreement.',
+    fee: 'Included',
+  },
+];
+
+const commitments = [
+  { name: 'Production use', text: 'Run Barbacane 1.x in production within the time the agreement sets.' },
+  { name: 'A public reference', text: 'Your name and logo on barbacane.dev and in launch material, and a short case study or quote once you are in production. You approve every text before it is published.' },
+  { name: 'Feedback', text: 'A 45-minute roadmap and feedback call each quarter.' },
+  { name: 'Reports', text: 'Bugs as GitHub issues, and vulnerabilities privately, as the security policy describes.' },
+];
+
+const steps = [
+  'Write to contact@barbacane.dev with the subject "Founding customer", your organisation\'s name and the planned use.',
+  'A 30-minute call confirms eligibility and the production plan.',
+  'When you are ready to commit, you receive the founding customer agreement and the Commercial License to sign.',
+  'An onboarding call agrees the production date and the first roadmap call.',
+];
+
+const check = 'M5 13l4 4L19 7';
+---
+
+<Layout
+  title="Founding customers - Barbacane"
+  description="The first ten organisations that license Barbacane commercially receive a perpetual licence for every 1.x release, in return for a public reference and regular feedback. Until 31 March 2027."
+>
+  <!-- Hero -->
+  <section class="section relative overflow-hidden">
+    <div class="absolute inset-0 hero-gradient"></div>
+    <div class="container-custom relative">
+      <div class="max-w-4xl mx-auto text-center">
+        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-background-light border border-themed mb-8">
+          <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+          <span class="text-sm text-foreground-muted">10 places, until 31 March 2027</span>
+        </div>
+
+        <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold mb-6 leading-tight">
+          Founding <span class="text-gradient">customers</span>
+        </h1>
+
+        <p class="text-lg sm:text-xl text-foreground-muted max-w-3xl mx-auto mb-10">
+          The first ten organisations that license Barbacane commercially for production receive
+          a perpetual licence for every 1.x release. In return, they give a public reference and
+          regular feedback that shapes 1.x.
+        </p>
+
+        <a href="mailto:contact@barbacane.dev?subject=Founding%20customer" class="btn-primary text-lg px-8 py-4">
+          Register interest
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Who can join -->
+  <section class="section bg-background-light">
+    <div class="container-custom">
+      <div class="max-w-5xl mx-auto">
+        <h2 class="text-3xl sm:text-4xl font-bold mb-3 text-primary">Who can join</h2>
+        <p class="text-xl text-foreground-muted mb-8">
+          Any organisation that needs a paid commercial licence, until ten places are taken or
+          registration closes on 31 March 2027.
+        </p>
+        <ul class="grid md:grid-cols-2 gap-6">
+          <li class="card"><h3 class="text-lg font-semibold mb-1">Paid tier only</h3><p class="text-foreground-muted text-sm">Annual recurring revenue above &euro;1M or more than 10 employees, and not a non-profit, academic institution or open-source project. Those get the commercial licence free already.</p></li>
+          <li class="card"><h3 class="text-lg font-semibold mb-1">Ten places</h3><p class="text-foreground-muted text-sm">Counted in the order founding customer agreements are signed. One place per organisation, with the entities it controls.</p></li>
+          <li class="card"><h3 class="text-lg font-semibold mb-1">Through a partner</h3><p class="text-foreground-muted text-sm">An organisation introduced by a Barbacane consulting partner may join. The place and the licence belong to the organisation.</p></li>
+          <li class="card"><h3 class="text-lg font-semibold mb-1">Open from 12 January 2027</h3><p class="text-foreground-muted text-sm">Registration runs until 31 March 2027, or until the tenth agreement is signed.</p></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- What you receive -->
+  <section class="section">
+    <div class="container-custom">
+      <div class="max-w-5xl mx-auto">
+        <h2 class="text-3xl sm:text-4xl font-bold mb-3 text-secondary">What you receive</h2>
+        <p class="text-xl text-foreground-muted mb-8">The licence is the core of it; the other benefits come with it.</p>
+        <div class="grid md:grid-cols-2 gap-6">
+          {benefits.map((b) => (
+            <div class="card">
+              <div class="flex items-start gap-3">
+                <svg class="w-5 h-5 mt-1 shrink-0 text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={check}></path>
+                </svg>
+                <div>
+                  <h3 class="text-lg font-semibold mb-1">{b.name}</h3>
+                  <p class="text-foreground-muted text-sm mb-2">{b.text}</p>
+                  <p class="text-xs text-foreground-muted"><strong class="text-foreground">Fee:</strong> {b.fee}</p>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- What we ask -->
+  <section class="section bg-background-light">
+    <div class="container-custom">
+      <div class="max-w-5xl mx-auto">
+        <h2 class="text-3xl sm:text-4xl font-bold mb-3 text-accent">What we ask</h2>
+        <p class="text-xl text-foreground-muted mb-8">Run Barbacane in production and let your experience be told.</p>
+        <div class="grid md:grid-cols-2 gap-6">
+          {commitments.map((c) => (
+            <div class="card">
+              <h3 class="text-lg font-semibold mb-1">{c.name}</h3>
+              <p class="text-foreground-muted text-sm">{c.text}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Scope -->
+  <section class="section">
+    <div class="container-custom">
+      <div class="max-w-3xl mx-auto">
+        <h2 class="text-3xl sm:text-4xl font-bold mb-6">What the licence covers</h2>
+        <ul class="space-y-3 text-foreground-muted">
+          <li><strong class="text-foreground">Versions.</strong> Every release whose major version is 1. Version 2.0 and later are not included; the price benefit applies to them.</li>
+          <li><strong class="text-foreground">Software.</strong> The gateway, the control plane, the command-line interface and the official plugins of each 1.x release. The plugin SDK crates are under MIT or Apache-2.0 and need no commercial licence.</li>
+          <li><strong class="text-foreground">Duration.</strong> The 1.x licence does not expire. It ends only on a material breach of the Commercial License that is not cured after notice.</li>
+          <li><strong class="text-foreground">Support.</strong> Not included: Pro Support is a separate agreement. Security fixes ship in public releases for the latest 1.x minor release, as the <a href="https://docs.barbacane.dev/reference/stability.html" class="text-primary underline">stability policy</a> states.</li>
+          <li><strong class="text-foreground">Open source unchanged.</strong> Barbacane stays available to everyone under the AGPLv3.</li>
+        </ul>
+        <p class="text-sm text-foreground-muted mt-6">
+          This page summarises the founding customer agreement; the signed agreement and the
+          <a href="https://github.com/barbacane-dev/barbacane/blob/main/COMMERCIAL-LICENSE" target="_blank" rel="noopener" class="text-primary underline">Commercial License</a>
+          govern.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- How to join -->
+  <section class="section">
+    <div class="container-custom">
+      <div class="max-w-4xl mx-auto">
+        <div class="card cta-gradient p-12">
+          <h2 class="text-3xl sm:text-4xl font-bold mb-6 text-center">How to join</h2>
+          <ol class="list-decimal list-inside space-y-3 text-foreground-muted max-w-2xl mx-auto mb-8">
+            {steps.map((s) => <li>{s}</li>)}
+          </ol>
+          <p class="text-center text-foreground-muted mb-8">A place is held from the day the agreement is signed.</p>
+          <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <a href="mailto:contact@barbacane.dev?subject=Founding%20customer" class="btn-primary text-lg px-8 py-4">
+              Register interest
+            </a>
+            <a href="/pricing/" class="btn-secondary text-lg px-8 py-4">
+              Licensing and pricing
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
