@@ -34,6 +34,7 @@ export const GET: APIRoute = async () => {
     `- [Platform teams](${SITE_URL}/platform/): how the spec becomes the gateway's configuration, and what a platform team gets from it`,
     `- [Security model](${SITE_URL}/security/): what the gateway checks for requests, artifacts, plugins, egress, secrets, the control plane and the supply chain`,
     `- [Licensing and pricing](${SITE_URL}/pricing/): the licenses, who the free commercial license covers, and professional services`,
+    `- [Founding customers](${SITE_URL}/founding/): the first ten organisations to license Barbacane commercially receive a perpetual licence for every 1.x release, in return for a public reference and regular feedback, until 31 March 2027`,
     '',
     '## Blog',
     '',
