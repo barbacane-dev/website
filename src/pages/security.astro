@@ -81,6 +81,13 @@ const boundaries = [
   },
 ];
 
+const pentest = [
+  { figure: '83', label: 'findings', text: '1 critical, 6 high, 20 medium and 56 low, scored with CVSS 4.0.' },
+  { figure: '80', label: 'fixed', text: '72 before 1.0.0 and 8 in 1.1.0, published in 29 security advisories. The other 3 are deployment constraints, documented in the guides.' },
+  { figure: '345', label: 'scenarios from other products', text: 'Drawn from vulnerabilities published for other gateways, proxies and HTTP stacks, and from research on request smuggling and cache poisoning.' },
+  { figure: '2,740', label: 'test cases on every release', text: 'The campaign runs against each release: 1.1.0 passes every case but those of the three deployment constraints.' },
+];
+
 const colors = ['primary', 'secondary', 'accent'];
 const colorClasses: Record<string, string> = {
   primary: 'text-primary',
@@ -152,6 +159,38 @@ const check = 'M5 13l4 4L19 7';
       </div>
     </section>
   ))}
+
+  <!-- Penetration test -->
+  <section id="pentest" class="section">
+    <div class="container-custom">
+      <div class="max-w-5xl mx-auto">
+        <div class="mb-10">
+          <h2 class="text-3xl sm:text-4xl font-bold mb-3 text-primary">Penetration tested before 1.0</h2>
+          <p class="text-xl text-foreground-muted">
+            We attacked each release candidate as users run it, signed artifact and pinned key included,
+            in front of nginx, Express, Tomcat and Flask, behind a proxy, with an identity provider, a directory
+            and a policy engine we control.
+          </p>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+          {pentest.map((p) => (
+            <div class="card">
+              <div class="text-3xl font-extrabold text-gradient mb-1">{p.figure}</div>
+              <h3 class="text-lg font-semibold mb-2">{p.label}</h3>
+              <p class="text-foreground-muted text-sm">{p.text}</p>
+            </div>
+          ))}
+        </div>
+        <p class="text-foreground-muted mb-6">
+          The test was run in-house: it is not an independent audit. The method, the findings by release
+          with their advisories, and what the campaign does not cover are in the documentation.
+        </p>
+        <a href="https://docs.barbacane.dev/reference/penetration-test.html" class="btn-primary px-6 py-3">
+          Method, results and limits
+        </a>
+      </div>
+    </div>
+  </section>
 
   <!-- Reporting -->
   <section class="section">
